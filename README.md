@@ -183,6 +183,8 @@ Compiled with `javac` (Java 11) and run end to end without exceptions; the run p
   file with two malformed lines while restoring everything else.
 - Part 8 prints the same total twice: the value returned by the concurrent run and the
   synchronized counter's delta, which must agree.
+- Every public and protected member carries a Javadoc block (`@param` / `@return` / `@throws`
+  where they apply), so a `javadoc` run documents the whole API rather than half of it.
 
 ## Known limits and next steps
 

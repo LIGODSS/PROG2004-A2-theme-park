@@ -33,14 +33,17 @@ public abstract class Person {
         this.age = validateAge(age);
     }
 
+    /** Identifier; it never changes once the person exists. */
     public final String getId() {
         return id;
     }
 
+    /** Display name, always trimmed and free of the record delimiter. */
     public final String getName() {
         return name;
     }
 
+    /** Age in years, always between the minimum and the maximum. */
     public final int getAge() {
         return age;
     }

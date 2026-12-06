@@ -13,6 +13,14 @@ public class Visitor extends Person implements Comparable<Visitor> {
 
     private String ticketType;
 
+    /**
+     * Creates a visitor.
+     *
+     * @param id         identifier, digits only
+     * @param name       display name, not blank
+     * @param age        age in years, between 0 and 120
+     * @param ticketType the ticket this visitor holds, not blank
+     */
     public Visitor(String id, String name, int age, String ticketType) {
         super(id, name, age);
         this.ticketType = validateTicketType(ticketType);
@@ -23,6 +31,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
         this(id, name, age, DEFAULT_TICKET_TYPE);
     }
 
+    /** The ticket this visitor holds. */
     public String getTicketType() {
         return ticketType;
     }
@@ -82,16 +91,22 @@ public class Visitor extends Person implements Comparable<Visitor> {
     }
 
     @Override
+    /**
+     * Hash code consistent with equals: both are derived from the identifier alone,
+     * so a HashSet or a HashMap treats two objects with the same id as one person.
+     */
     public int hashCode() {
         return getId().hashCode();
     }
 
     @Override
+    /** Visitors label their log lines with "Visitor". */
     protected String kindLabel() {
         return "Visitor";
     }
 
     @Override
+    /** Full state of the visitor, including the ticket type. */
     public String toString() {
         return "Visitor[" + identityText() + ", ticket=" + ticketType + "]";
     }

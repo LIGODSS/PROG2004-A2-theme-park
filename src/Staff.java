@@ -19,6 +19,14 @@ public class Staff extends Person {
     /** Every inspection this staff member has performed, as short summary lines. */
     private final List<String> inspectionLog = new ArrayList<String>();
 
+    /**
+     * Creates a staff member.
+     *
+     * @param id   identifier, digits only
+     * @param name display name, not blank
+     * @param age  age in years, between 0 and 120
+     * @param role the job this person performs, for example "Ride Operator"
+     */
     public Staff(String id, String name, int age, String role) {
         super(id, name, age);
         this.role = validateRole(role);
@@ -29,6 +37,7 @@ public class Staff extends Person {
         this(id, name, age, DEFAULT_ROLE);
     }
 
+    /** The job this person performs. */
     public String getRole() {
         return role;
     }
@@ -94,10 +103,12 @@ public class Staff extends Person {
         return passed;
     }
 
+    /** How many inspections this staff member has completed. */
     public int getInspectionCount() {
         return inspectionLog.size();
     }
 
+    /** Prints every inspection this staff member has carried out, oldest first. */
     public void displayInspectionLog() {
         System.out.println("[Inspection] Log of " + getName() + " - " + inspectionLog.size() + " record(s):");
         for (String record : inspectionLog) {
@@ -106,11 +117,13 @@ public class Staff extends Person {
     }
 
     @Override
+    /** Staff members label their log lines with "Staff". */
     protected String kindLabel() {
         return "Staff";
     }
 
     @Override
+    /** Full state of the staff member, including the size of the inspection log. */
     public String toString() {
         return "Staff[" + identityText() + ", role=" + role
                 + ", inspections=" + inspectionLog.size() + "]";

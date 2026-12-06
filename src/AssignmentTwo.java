@@ -19,6 +19,12 @@ public class AssignmentTwo {
 
     private static final String RULE = "============================================================";
 
+    /**
+     * Entry point: runs every part of the assignment in order, one banner each,
+     * so the console log reads as a narrated walkthrough of the whole system.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         System.out.println(RULE);
         System.out.println("PROG2004 Object Oriented Programming - Assessment 2");

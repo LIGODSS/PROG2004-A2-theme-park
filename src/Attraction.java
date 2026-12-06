@@ -36,6 +36,14 @@ public abstract class Attraction {
     /** Set by Park.registerAttraction so a cycle can update the park-wide total. */
     private Park park;
 
+    /**
+     * Creates an attraction and validates its identity and batch size.
+     *
+     * @param id               identifier, not blank
+     * @param name             display name, not blank
+     * @param visitorsPerCycle how many visitors one cycle may take; at least one
+     * @throws IllegalArgumentException if any value is invalid
+     */
     protected Attraction(String id, String name, int visitorsPerCycle) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("An attraction needs an identifier");
@@ -60,18 +68,22 @@ public abstract class Attraction {
     /** Explanation used in the console message when a cycle is refused. */
     public abstract String getRefusalReason();
 
+    /** Identifier of this attraction, used as the key in the park registry. */
     public final String getId() {
         return id;
     }
 
+    /** Display name of this attraction. */
     public final String getName() {
         return name;
     }
 
+    /** How many visitors one cycle is allowed to take. */
     public final int getVisitorsPerCycle() {
         return visitorsPerCycle;
     }
 
+    /** How many cycles have run since the park opened. */
     public final int getCyclesRun() {
         return cyclesRun;
     }
@@ -81,10 +93,12 @@ public abstract class Attraction {
         return this instanceof Inspectable && ((Inspectable) this).isUnderInspection();
     }
 
+    /** The staff member currently running the cycles, or null when none is assigned. */
     public final Staff getOperator() {
         return operator;
     }
 
+    /** Short one-line identity, for example {@code Ride[id=R001, name=Thunder Roller]}. */
     public final String describe() {
         return getKind() + "[id=" + id + ", name=" + name + "]";
     }
@@ -140,6 +154,7 @@ public abstract class Attraction {
         return next;
     }
 
+    /** How many visitors are still waiting in the queue. */
     public final int getWaitingCount() {
         return waitingLine.size();
     }
@@ -192,6 +207,7 @@ public abstract class Attraction {
         return servedHistory.contains(visitor);
     }
 
+    /** How many visitors this attraction has served today, repeat visits included. */
     public final int getServedCount() {
         return servedHistory.size();
     }
@@ -302,6 +318,7 @@ public abstract class Attraction {
     }
 
     @Override
+    /** Full state of the attraction, used whenever it is printed inside a collection. */
     public String toString() {
         return describe();
     }

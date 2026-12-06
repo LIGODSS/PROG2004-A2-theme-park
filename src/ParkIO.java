@@ -31,12 +31,18 @@ import java.util.Map;
  */
 public final class ParkIO {
 
+    /** Record type written for a staff member. */
     public static final String STAFF_RECORD = "STAFF";
+    /** Record type written for an attraction. */
     public static final String ATTRACTION_RECORD = "ATTRACTION";
+    /** Record type written for a visitor who is still in a queue. */
     public static final String WAITING_RECORD = "WAITING";
+    /** Record type written for a visitor who has already been served. */
     public static final String SERVED_RECORD = "SERVED";
 
+    /** Kind text that tells the loader to rebuild a Ride. */
     public static final String RIDE_KIND = "Ride";
+    /** Kind text that tells the loader to rebuild a Show. */
     public static final String SHOW_KIND = "Show";
 
     private static final String DELIMITER = "|";

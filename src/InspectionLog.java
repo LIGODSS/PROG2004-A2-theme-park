@@ -13,6 +13,7 @@ public class InspectionLog {
     private int inspectionCount;
     private String lastResult = "no inspection recorded yet";
 
+    /** True while an inspection is in progress and the item must stay closed. */
     public boolean isUnderInspection() {
         return underInspection;
     }
@@ -40,10 +41,12 @@ public class InspectionLog {
                 + ": " + (passed ? "PASSED" : "FAILED");
     }
 
+    /** How many inspections have been completed on this item. */
     public int getInspectionCount() {
         return inspectionCount;
     }
 
+    /** Result text of the most recent completed inspection. */
     public String getLastResult() {
         return lastResult;
     }

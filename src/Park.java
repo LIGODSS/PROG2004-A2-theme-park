@@ -27,6 +27,16 @@ public class Park {
      */
     private int totalVisitorsServed;
 
+    /**
+     * Adds an attraction to the registry and links it back to the park, so that
+     * a cycle can update the park-wide total.
+     *
+     * <p>A duplicate identifier is refused with a message instead of overwriting
+     * the existing attraction, because silently losing one would hide a bug.</p>
+     *
+     * @param attraction the attraction to register; must not be null
+     * @throws IllegalArgumentException if the attraction is null
+     */
     public void registerAttraction(Attraction attraction) {
         if (attraction == null) {
             throw new IllegalArgumentException("Cannot register a null attraction");
@@ -58,6 +68,7 @@ public class Park {
         return attractions.get(id);
     }
 
+    /** How many attractions are registered right now. */
     public int getAttractionCount() {
         return attractions.size();
     }
@@ -103,10 +114,12 @@ public class Park {
         return distinct;
     }
 
+    /** How many different people the park has admitted today. */
     public int getDistinctVisitorCount() {
         return getDistinctVisitors().size();
     }
 
+    /** Prints the distinct visitors once each, in their natural (age) order. */
     public void displayDistinctVisitors() {
         Set<Visitor> distinct = getDistinctVisitors();
         System.out.println("[Park] Distinct visitors admitted today: " + distinct.size());
@@ -136,6 +149,14 @@ public class Park {
         }
     }
 
+    /**
+     * Read side of the park-wide counter.
+     *
+     * <p>synchronized for the same reason as the writer: a read must not land
+     * halfway through another thread's read-modify-write.</p>
+     *
+     * @return visitors served by every attraction since the park opened
+     */
     public synchronized int getTotalVisitorsServed() {
         return totalVisitorsServed;
     }
@@ -169,6 +190,7 @@ public class Park {
         for (final Attraction attraction : list) {
             pool.execute(new Runnable() {
                 @Override
+                /** Runs one attraction's cycle on a worker thread taken from the pool. */
                 public void run() {
                     String threadName = Thread.currentThread().getName();
                     System.out.println("   [thread " + threadName + "] is starting a cycle for "
