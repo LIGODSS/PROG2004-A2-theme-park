@@ -106,6 +106,11 @@ public class Staff extends Person {
     }
 
     @Override
+    protected String kindLabel() {
+        return "Staff";
+    }
+
+    @Override
     public String toString() {
         return "Staff[" + identityText() + ", role=" + role
                 + ", inspections=" + inspectionLog.size() + "]";

@@ -1,15 +1,12 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 /**
  * The whole park: the collection of attractions plus the park-wide reporting
@@ -113,9 +110,12 @@ public class Park {
     public void displayDistinctVisitors() {
         Set<Visitor> distinct = getDistinctVisitors();
         System.out.println("[Park] Distinct visitors admitted today: " + distinct.size());
-        // The HashSet itself has no order; a TreeSet is built only to print the same
-        // visitors in a readable order, using their natural (age) ordering.
-        for (Visitor visitor : new TreeSet<Visitor>(distinct)) {
+        // A HashSet has no order of its own. Copying it into an ArrayList and
+        // calling Collections.sort uses Visitor's Comparable natural ordering
+        // (age, then name, then id), so the same people come out in a readable order.
+        List<Visitor> sorted = new ArrayList<Visitor>(distinct);
+        Collections.sort(sorted);
+        for (Visitor visitor : sorted) {
             System.out.println("   " + visitor.getName() + " (id " + visitor.getId()
                     + ", age " + visitor.getAge() + ")");
         }
@@ -144,15 +144,18 @@ public class Park {
      * Runs one cycle of every attraction at the same time and waits for all of
      * them to finish.
      *
-     * <p>A fixed thread pool supplies the worker threads, invokeAll submits all
-     * the tasks and returns only once every one of them has completed, and each
-     * Future carries the number of visitors that task served. No manual thread
-     * handling is needed, and no cycle has to wait for the previous attraction.</p>
+     * <p>A fixed thread pool supplies the worker threads. Each task is a plain
+     * Runnable handed over with execute(), so the main thread never creates a
+     * Thread object itself. shutdown() lets the queued tasks finish while
+     * refusing new ones, and the main thread waits by polling isTerminated(),
+     * sleeping briefly between checks. No cycle has to wait for the previous
+     * attraction, and the number served is read back from the synchronized
+     * park-wide counter.</p>
      *
      * @return the number of visitors served in this round
      */
     public int runAllAttractionsConcurrently() {
-        List<Attraction> list = getAttractions();
+        final List<Attraction> list = getAttractions();
         if (list.isEmpty()) {
             System.out.println("[Concurrent] There is no attraction to run.");
             return 0;
@@ -163,11 +166,10 @@ public class Park {
                 + poolSize + " worker thread(s); the main thread will wait for all of them.");
 
         ExecutorService pool = Executors.newFixedThreadPool(poolSize);
-        List<Callable<Integer>> tasks = new ArrayList<Callable<Integer>>();
         for (final Attraction attraction : list) {
-            tasks.add(new Callable<Integer>() {
+            pool.execute(new Runnable() {
                 @Override
-                public Integer call() {
+                public void run() {
                     String threadName = Thread.currentThread().getName();
                     System.out.println("   [thread " + threadName + "] is starting a cycle for "
                             + attraction.describe());
@@ -181,32 +183,32 @@ public class Park {
                     int served = attraction.runCycle();
                     System.out.println("   [thread " + threadName + "] finished the cycle for "
                             + attraction.describe() + " and served " + served + " visitor(s)");
-                    return Integer.valueOf(served);
                 }
             });
         }
 
-        int servedByFutures = 0;
-        try {
-            List<Future<Integer>> results = pool.invokeAll(tasks);
-            for (Future<Integer> result : results) {
-                servedByFutures += result.get().intValue();
+        // shutdown() lets the tasks already in the pool run to the end; it does
+        // not stop them. isTerminated() turns true only when all of them are done.
+        pool.shutdown();
+        System.out.println("[Concurrent] Every task has been handed to the pool; shutdown() lets them finish.");
+        while (!pool.isTerminated()) {
+            try {
+                Thread.sleep(40);
+            } catch (InterruptedException interrupted) {
+                System.out.println("[Concurrent] The main thread was interrupted while waiting for the park to finish.");
+                Thread.currentThread().interrupt();
+                break;
             }
-        } catch (InterruptedException interrupted) {
-            System.out.println("[Concurrent] The main thread was interrupted while waiting for the park to finish.");
-            Thread.currentThread().interrupt();
-        } catch (ExecutionException failed) {
-            System.out.println("[Concurrent] A cycle failed: " + failed.getCause());
-        } finally {
-            pool.shutdown();
-            System.out.println("[Concurrent] Every worker has finished and the pool has been shut down.");
         }
+        System.out.println("[Concurrent] The pool reports isTerminated(): " + pool.isTerminated()
+                + ", so every worker has finished.");
 
         int after = getTotalVisitorsServed();
-        System.out.println("[Concurrent] Visitors served in this round, summed from the Futures: " + servedByFutures);
+        int servedThisRound = after - before;
+        System.out.println("[Concurrent] Visitors served in this round, read from the park-wide counter: " + servedThisRound);
         System.out.println("[Concurrent] Park-wide synchronized counter: before " + before + ", after " + after
                 + ", difference " + (after - before) + " (the two figures must agree)");
-        return servedByFutures;
+        return servedThisRound;
     }
 
     /** A short management summary of the whole park. */

@@ -3,7 +3,7 @@
  *
  * <p>A visitor is naturally ordered by age, and two visitor objects are the
  * same person when they carry the same identifier. Those two decisions are
- * what allow a TreeSet, a HashSet and Collections.sort to behave correctly
+ * what allow a HashSet, a HashMap and Collections.sort to behave correctly
  * later in the program (Parts 1, 4 and 6).</p>
  */
 public class Visitor extends Person implements Comparable<Visitor> {
@@ -84,6 +84,11 @@ public class Visitor extends Person implements Comparable<Visitor> {
     @Override
     public int hashCode() {
         return getId().hashCode();
+    }
+
+    @Override
+    protected String kindLabel() {
+        return "Visitor";
     }
 
     @Override

@@ -70,9 +70,15 @@ public abstract class Person {
 
     /** One line saying which field of which person changed, and to what. */
     private void reportChange(String field, Object before, Object after) {
-        System.out.println("[" + getClass().getSimpleName() + "] " + id + ": " + field
+        System.out.println("[" + kindLabel() + "] " + id + ": " + field
                 + " changed from " + before + " to " + after);
     }
+
+    /**
+     * The word this object uses for itself in log lines, for example "Visitor".
+     * Each concrete subclass answers it, which is polymorphism in its simplest form.
+     */
+    protected abstract String kindLabel();
 
     /** Shared detail text used by the toString() methods of the subclasses. */
     protected final String identityText() {

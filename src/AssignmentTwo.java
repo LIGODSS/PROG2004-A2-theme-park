@@ -391,7 +391,7 @@ public class AssignmentTwo {
      * them, and reports the park-wide total.
      */
     private static void part8RunningTheParkConcurrently() {
-        banner("PART 8 - Running the park concurrently (worker pool, futures, synchronized total)");
+        banner("PART 8 - Running the park concurrently (worker pool, synchronized total)");
 
         Park park = new Park();
         Ride rapids = new Ride("R201", "Wild Rapids", 2);

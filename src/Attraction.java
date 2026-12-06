@@ -1,7 +1,6 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 
@@ -224,20 +223,12 @@ public abstract class Attraction {
     /**
      * Displays the history ordered by name alone, which is independent of age.
      * A second comparator is needed here because natural ordering is already
-     * spent on age; the id breaks ties between visitors who share a name.
+     * spent on age; VisitorNameComparator is a separate class that supplies
+     * that extra ordering without touching Visitor.
      */
     public final void displayServedHistoryByName() {
         List<Visitor> ordered = new ArrayList<Visitor>(servedHistory);
-        Collections.sort(ordered, new Comparator<Visitor>() {
-            @Override
-            public int compare(Visitor first, Visitor second) {
-                int result = first.getName().compareToIgnoreCase(second.getName());
-                if (result != 0) {
-                    return result;
-                }
-                return first.getId().compareTo(second.getId());
-            }
-        });
+        Collections.sort(ordered, new VisitorNameComparator());
         System.out.println("[History] " + describe() + " - " + ordered.size()
                 + " visitor(s) ordered by name, then id:");
         printVisitors(ordered);

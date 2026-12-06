@@ -33,6 +33,7 @@ nor the compiled classes belong in the repository, which is what `.gitignore` is
 | `AssignmentTwo.java` | Entry point. `main` is split into the eight parts of the brief. |
 | `Person.java` | Abstract base class for every person: id, name, age, validation. |
 | `Visitor.java` | Visitor; `Comparable` by age; `equals`/`hashCode` by id. |
+| `VisitorNameComparator.java` | Second ordering (name, then id) as a standalone `Comparator`; the natural order stays on age. |
 | `Staff.java` | Staff member; can inspect any `Inspectable` and keeps an inspection log. |
 | `Inspectable.java` | The inspection contract: five state operations plus a status text. |
 | `InspectionLog.java` | The inspection lifecycle, reused through composition. |
@@ -80,7 +81,7 @@ house and still counts the cycle.
 | Keep the full visit history | `ArrayList` | ordered, repeatable, O(1) append; a `Set` would lose repeat visits |
 | Look an attraction up by id | `HashMap` | average O(1) instead of scanning every attraction |
 | Count distinct visitors across the park | `HashSet` | uniqueness by `equals`/`hashCode` |
-| Print those visitors in age order | `TreeSet` | display only, built from the `HashSet`; it does not affect deduplication |
+| Print those visitors in age order | `ArrayList` + `Collections.sort` | the `HashSet` has no order, so it is copied into a list and sorted with Visitor's natural ordering |
 
 Sorting the history by age or by name is always done on a copy
 (`new ArrayList<>(servedHistory)`), because `Collections.sort` sorts in place and the original
@@ -116,14 +117,15 @@ the file, and a corrupt line is reported with its line number and skipped withou
 rest of the park. Every reader and writer is opened with try-with-resources, so it is closed on
 every path, success or failure.
 
-### Concurrency: pool, futures, synchronized total
+### Concurrency: thread pool, synchronized total
 
-`Park.runAllAttractionsConcurrently` submits one `Callable<Integer>` per attraction to a fixed
-thread pool and calls `invokeAll`, which returns only after every task has finished; each
-`Future` carries the number of visitors that cycle served. The park-wide total is a plain `int`
-guarded by `synchronized` methods on `Park`: one thread at a time performs the read-modify-write,
-so no increment is lost, and the sum of the futures is cross-checked against the counter's delta
-in the console output.
+`Park.runAllAttractionsConcurrently` hands one `Runnable` per attraction to a fixed thread pool
+with `execute(...)`, so the main thread never creates a `Thread` object itself. `shutdown()` lets
+the queued tasks run to the end while refusing new ones, and the main thread waits by polling
+`isTerminated()`, sleeping briefly between checks with `Thread.sleep`. The park-wide total is a
+plain `int` guarded by `synchronized` methods on `Park`: one thread at a time performs the
+read-modify-write, so no increment is lost, and the delta of that counter is the number the run
+reports - there is no second source of truth to disagree with it.
 
 `runCycle` itself is also `synchronized`: one cycle per attraction per round would not need it,
 but two cycles of the same attraction triggered at once would otherwise interleave `pollFirst`
@@ -135,13 +137,15 @@ not on the park, so different attractions still run in parallel.
 | What the code uses | Comes from | Where |
 | --- | --- | --- |
 | Encapsulation, inheritance, polymorphism, abstract classes, interfaces, composition | Module 3 | `Person`, `Attraction`, `Inspectable`, `InspectionLog` |
-| `Comparable`, `Comparator` (anonymous inner class), `equals`/`hashCode` | Modules 3-4 | `Visitor`, the two history orders |
-| `ArrayList`, `ArrayDeque`/`Deque`, `HashMap`, `HashSet`, `TreeSet`, `Collections.sort` | Module 4 | history, waiting line, registry, distinct count, display order |
+| `Comparable`, `Comparator` (a separate class, `VisitorNameComparator`), `equals`/`hashCode` | Modules 3-4 | `Visitor`, the two history orders |
+| `ArrayList`, `ArrayDeque`/`Deque`, `HashMap`, `HashSet`, `Collections.sort` | Module 4 | history, waiting line, registry, distinct count, display order |
 | Exceptions, `try`/`catch`/`finally`, try-with-resources, `BufferedReader`/`BufferedWriter` | Module 5 | `ParkIO`, `Person` validation |
-| `Thread`, `synchronized`, `ExecutorService`, `Callable`, `Future` | Module 6 | `runCycle`, `runAllAttractionsConcurrently` |
+| `Runnable`, `ExecutorService`, `Executors.newFixedThreadPool`, `execute`/`shutdown`/`isTerminated`, `Thread.sleep`, `synchronized` | Module 6 | `runCycle`, `runAllAttractionsConcurrently` |
 
 Deliberately absent: lambda expressions and the Stream API, `AtomicInteger` and the
-`java.util.concurrent.atomic` package, `Optional`, records, any third-party library, a database,
+`java.util.concurrent.atomic` package, `Callable`/`Future`/`invokeAll`, `TreeSet`/`TreeMap`
+(the module notes say the sorted collections are beyond the scope of this unit), `Optional`,
+records, any third-party library, a database,
 and any GUI. Where a tidier option sat outside the taught material, the code falls back to the
 taught one and says why in a comment.
 
@@ -177,7 +181,8 @@ Compiled with `javac` (Java 11) and run end to end without exceptions; the run p
   for an empty queue, a closed inspection and a missing operator.
 - Part 7 prints `identical state: true`, then loads a missing file without crashing and loads a
   file with two malformed lines while restoring everything else.
-- Part 8 prints the same total twice: the sum of the futures and the synchronized counter delta.
+- Part 8 prints the same total twice: the value returned by the concurrent run and the
+  synchronized counter's delta, which must agree.
 
 ## Known limits and next steps
 
