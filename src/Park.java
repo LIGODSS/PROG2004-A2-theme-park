@@ -10,7 +10,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The whole park: the collection of attractions plus the park-wide reporting
@@ -25,8 +24,11 @@ public class Park {
 
     private final Map<String, Attraction> attractions = new HashMap<String, Attraction>();
 
-    /** Part 8: one park-wide counter, updated safely by every attraction. */
-    private final AtomicInteger totalVisitorsServed = new AtomicInteger(0);
+    /**
+     * Part 8: one park-wide counter. It is a plain int guarded by the
+     * synchronized methods below, because every worker thread updates it.
+     */
+    private int totalVisitorsServed;
 
     public void registerAttraction(Attraction attraction) {
         if (attraction == null) {
@@ -121,15 +123,21 @@ public class Park {
 
     // ---------------------------------------------------------------- Part 8
 
-    /** Called by an attraction after a cycle; the counter is safe under concurrency. */
-    public void recordVisitorsServed(int visitors) {
+    /**
+     * Called by an attraction after a cycle.
+     *
+     * <p>synchronized puts the read-modify-write under the park object's
+     * monitor, so two workers cannot both read the old value and overwrite
+     * each other's increment.</p>
+     */
+    public synchronized void recordVisitorsServed(int visitors) {
         if (visitors > 0) {
-            totalVisitorsServed.addAndGet(visitors);
+            totalVisitorsServed = totalVisitorsServed + visitors;
         }
     }
 
-    public int getTotalVisitorsServed() {
-        return totalVisitorsServed.get();
+    public synchronized int getTotalVisitorsServed() {
+        return totalVisitorsServed;
     }
 
     /**
@@ -149,7 +157,7 @@ public class Park {
             System.out.println("[Concurrent] There is no attraction to run.");
             return 0;
         }
-        int before = totalVisitorsServed.get();
+        int before = getTotalVisitorsServed();
         int poolSize = Math.min(4, list.size());
         System.out.println("[Concurrent] Running " + list.size() + " attraction(s) on a fixed pool of "
                 + poolSize + " worker thread(s); the main thread will wait for all of them.");
@@ -194,9 +202,9 @@ public class Park {
             System.out.println("[Concurrent] Every worker has finished and the pool has been shut down.");
         }
 
-        int after = totalVisitorsServed.get();
+        int after = getTotalVisitorsServed();
         System.out.println("[Concurrent] Visitors served in this round, summed from the Futures: " + servedByFutures);
-        System.out.println("[Concurrent] Park-wide AtomicInteger: before " + before + ", after " + after
+        System.out.println("[Concurrent] Park-wide synchronized counter: before " + before + ", after " + after
                 + ", difference " + (after - before) + " (the two figures must agree)");
         return servedByFutures;
     }

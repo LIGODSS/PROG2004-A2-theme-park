@@ -40,7 +40,7 @@ nor the compiled classes belong in the repository, which is what `.gitignore` is
 | `Ride.java` | Ride: serves a queue, is inspectable, refuses to run while inspected. |
 | `Show.java` | Show: performs to an empty house, deliberately not inspectable. |
 | `Toilet.java` | Facility: inspectable, but not an attraction. |
-| `Park.java` | Registry (`HashMap`), distinct visitors (`HashSet`), park total (`AtomicInteger`), concurrent run. |
+| `Park.java` | Registry (`HashMap`), distinct visitors (`HashSet`), synchronized park total, concurrent run. |
 | `ParkIO.java` | Text backup and restore, with per-line error handling. |
 
 ## Design decisions
@@ -116,18 +116,34 @@ the file, and a corrupt line is reported with its line number and skipped withou
 rest of the park. Every reader and writer is opened with try-with-resources, so it is closed on
 every path, success or failure.
 
-### Concurrency: pool, futures, atomic total, synchronized cycle
+### Concurrency: pool, futures, synchronized total
 
 `Park.runAllAttractionsConcurrently` submits one `Callable<Integer>` per attraction to a fixed
 thread pool and calls `invokeAll`, which returns only after every task has finished; each
-`Future` carries the number of visitors that cycle served. The park-wide total is an
-`AtomicInteger` updated with `addAndGet`, so no increment is lost, and the sum of the futures is
-cross-checked against the counter's delta in the console output.
+`Future` carries the number of visitors that cycle served. The park-wide total is a plain `int`
+guarded by `synchronized` methods on `Park`: one thread at a time performs the read-modify-write,
+so no increment is lost, and the sum of the futures is cross-checked against the counter's delta
+in the console output.
 
-`runCycle` itself is `synchronized`: one cycle per attraction per round would not need it, but
-two cycles of the same attraction triggered at once would otherwise interleave `pollFirst` calls
-on a `ArrayDeque` that is not thread-safe and lose visitors. The lock is on the attraction, not
-on the park, so different attractions still run in parallel.
+`runCycle` itself is also `synchronized`: one cycle per attraction per round would not need it,
+but two cycles of the same attraction triggered at once would otherwise interleave `pollFirst`
+calls on an `ArrayDeque` that is not thread-safe and lose visitors. The lock is on the attraction,
+not on the park, so different attractions still run in parallel.
+
+### Scope: only what Modules 3-6 taught
+
+| What the code uses | Comes from | Where |
+| --- | --- | --- |
+| Encapsulation, inheritance, polymorphism, abstract classes, interfaces, composition | Module 3 | `Person`, `Attraction`, `Inspectable`, `InspectionLog` |
+| `Comparable`, `Comparator` (anonymous inner class), `equals`/`hashCode` | Modules 3-4 | `Visitor`, the two history orders |
+| `ArrayList`, `ArrayDeque`/`Deque`, `HashMap`, `HashSet`, `TreeSet`, `Collections.sort` | Module 4 | history, waiting line, registry, distinct count, display order |
+| Exceptions, `try`/`catch`/`finally`, try-with-resources, `BufferedReader`/`BufferedWriter` | Module 5 | `ParkIO`, `Person` validation |
+| `Thread`, `synchronized`, `ExecutorService`, `Callable`, `Future` | Module 6 | `runCycle`, `runAllAttractionsConcurrently` |
+
+Deliberately absent: lambda expressions and the Stream API, `AtomicInteger` and the
+`java.util.concurrent.atomic` package, `Optional`, records, any third-party library, a database,
+and any GUI. Where a tidier option sat outside the taught material, the code falls back to the
+taught one and says why in a comment.
 
 ### Failure handling
 
@@ -159,7 +175,7 @@ Compiled with `javac` (Java 11) and run end to end without exceptions; the run p
   for an empty queue, a closed inspection and a missing operator.
 - Part 7 prints `identical state: true`, then loads a missing file without crashing and loads a
   file with two malformed lines while restoring everything else.
-- Part 8 prints the same total twice: the sum of the futures and the `AtomicInteger` delta.
+- Part 8 prints the same total twice: the sum of the futures and the synchronized counter delta.
 
 ## Known limits and next steps
 
