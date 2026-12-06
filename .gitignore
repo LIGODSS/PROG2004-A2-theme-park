@@ -1,0 +1,12 @@
+# Compiled output
+out/
+*.class
+
+# Runtime data produced by the program
+data/
+
+# IDE folders
+.idea/
+*.iml
+.vscode/
+.DS_Store
