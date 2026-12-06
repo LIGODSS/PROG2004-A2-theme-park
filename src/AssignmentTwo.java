@@ -100,6 +100,16 @@ public class AssignmentTwo {
         } catch (IllegalArgumentException rejected) {
             System.out.println("   rejected: " + rejected.getMessage());
         }
+
+        System.out.println("The same validation guards the setters, so a change cannot break a person either:");
+        ana.setName("Ana Maria Silva");
+        eli.setTicketType("Annual Pass");
+        try {
+            cal.setAge(121);
+            System.out.println("   accepted (which should not happen): " + cal);
+        } catch (IllegalArgumentException rejected) {
+            System.out.println("   rejected: " + rejected.getMessage());
+        }
     }
 
     // ---------------------------------------------------------------- Part 2
@@ -381,7 +391,7 @@ public class AssignmentTwo {
      * them, and reports the park-wide total.
      */
     private static void part8RunningTheParkConcurrently() {
-        banner("PART 8 - Running the park concurrently (worker pool, futures, atomic total)");
+        banner("PART 8 - Running the park concurrently (worker pool, futures, synchronized total)");
 
         Park park = new Park();
         Ride rapids = new Ride("R201", "Wild Rapids", 2);

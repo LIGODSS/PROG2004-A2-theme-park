@@ -171,6 +171,8 @@ pretending it worked.
 Compiled with `javac` (Java 11) and run end to end without exceptions; the run prints about
 300 lines, so every part is visible in the console. Pointers to check:
 
+- Part 1 shows invalid ids, names and ages rejected at both the constructor and the setters, and
+  every accepted change logged.
 - Part 5 shows a ride serving a queue, a show completing a cycle to an empty house, and refusals
   for an empty queue, a closed inspection and a missing operator.
 - Part 7 prints `identical state: true`, then loads a missing file without crashing and loads a

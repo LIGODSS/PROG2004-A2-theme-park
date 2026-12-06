@@ -45,12 +45,33 @@ public abstract class Person {
         return age;
     }
 
+    /**
+     * Renames this person after validation and logs the change, because the
+     * console is the only window into a running park.
+     *
+     * @param name the new display name
+     */
     public final void setName(String name) {
+        String previous = this.name;
         this.name = validateName(name);
+        reportChange("name", previous, this.name);
     }
 
+    /**
+     * Changes the age after validation and logs the change.
+     *
+     * @param age the new age, between the minimum and the maximum
+     */
     public final void setAge(int age) {
+        int previous = this.age;
         this.age = validateAge(age);
+        reportChange("age", Integer.valueOf(previous), Integer.valueOf(this.age));
+    }
+
+    /** One line saying which field of which person changed, and to what. */
+    private void reportChange(String field, Object before, Object after) {
+        System.out.println("[" + getClass().getSimpleName() + "] " + id + ": " + field
+                + " changed from " + before + " to " + after);
     }
 
     /** Shared detail text used by the toString() methods of the subclasses. */

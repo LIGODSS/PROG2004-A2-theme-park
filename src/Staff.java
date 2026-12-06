@@ -21,7 +21,7 @@ public class Staff extends Person {
 
     public Staff(String id, String name, int age, String role) {
         super(id, name, age);
-        setRole(role);
+        this.role = validateRole(role);
     }
 
     /** Convenience constructor: most staff start as attraction operators. */
@@ -33,11 +33,23 @@ public class Staff extends Person {
         return role;
     }
 
+    /**
+     * Changes this staff member's role and logs the change.
+     *
+     * @param role the new role, not blank
+     */
     public void setRole(String role) {
+        String previous = this.role;
+        this.role = validateRole(role);
+        System.out.println("[Staff] " + getId() + ": role changed from " + previous
+                + " to " + this.role);
+    }
+
+    private static String validateRole(String role) {
         if (role == null || role.trim().isEmpty()) {
             throw new IllegalArgumentException("A role must not be blank");
         }
-        this.role = role.trim();
+        return role.trim();
     }
 
     /**

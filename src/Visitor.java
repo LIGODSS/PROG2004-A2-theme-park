@@ -15,7 +15,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
 
     public Visitor(String id, String name, int age, String ticketType) {
         super(id, name, age);
-        setTicketType(ticketType);
+        this.ticketType = validateTicketType(ticketType);
     }
 
     /** Convenience constructor: most visitors simply hold a day pass. */
@@ -27,11 +27,23 @@ public class Visitor extends Person implements Comparable<Visitor> {
         return ticketType;
     }
 
+    /**
+     * Upgrades or changes this visitor's ticket and logs the change.
+     *
+     * @param ticketType the new ticket type, not blank
+     */
     public void setTicketType(String ticketType) {
+        String previous = this.ticketType;
+        this.ticketType = validateTicketType(ticketType);
+        System.out.println("[Visitor] " + getId() + ": ticket changed from " + previous
+                + " to " + this.ticketType);
+    }
+
+    private static String validateTicketType(String ticketType) {
         if (ticketType == null || ticketType.trim().isEmpty()) {
             throw new IllegalArgumentException("A ticket type must not be blank");
         }
-        this.ticketType = ticketType.trim();
+        return ticketType.trim();
     }
 
     /**
