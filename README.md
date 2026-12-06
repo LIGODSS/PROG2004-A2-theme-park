@@ -198,7 +198,8 @@ Compiled with `javac` (Java 11) and run end to end without exceptions; the run p
 ## Submission checklist
 
 - Rename the project folder and the zip to `A2-<MySCU username>`.
-- Private GitHub repository, tutor and assessor invited, meaningful commits throughout.
+- Public GitHub repository at `https://github.com/LIGODSS/PROG2004-A2-theme-park`; the tutor
+  only needs the link, and the commit history shows the work built up part by part.
 - WakaTime report as `A2-<username>-WakaTime.png` (or `.jpg`, `.pdf`).
 - Video of at most five minutes on OneDrive, link in the submission comments.
 - GenAI declaration in the submission comments, matching the brief's Level 2 conditions.
